@@ -1,69 +1,59 @@
-# GhostLine — Product Specification
+# GhostLine — Final Product Specification
 
-## Summary
+## Product summary
 
-GhostLine is a mobile-first, single-page check-in companion for people who want gentle, familiar reminders to care for themselves. It presents locally simulated incoming calls and a message feed under a user-selected persona. The initial prototype is a self-contained `index.html` using HTML, CSS, vanilla JavaScript, and browser APIs only.
+GhostLine is a mobile-first, single-page self-care companion. Users configure a familiar persona and a self-chosen daily care goal, then run local simulated calls or timed message/call reminders. The final prototype is a self-contained `index.html` using HTML, CSS, vanilla JavaScript, localStorage, and optional browser APIs.
 
 ## Product goals
 
-- Make small acts of self-care easier to remember: medication goals, water, rest, and personal check-ins.
-- Offer warm, nonjudgmental encouragement that respects the user's pace and autonomy.
-- Make the experience easy to use on a phone, including assistive-technology and reduced-motion support.
-- Keep the prototype private and dependable without a server, third-party scripts, external media, or network dependencies.
+- Support the user's own medication plan, hydration, rest, and emotional grounding goals with kind, practical check-ins.
+- Make check-ins recognizable and personal through user-selected persona, displayed contact name, and phone label.
+- Keep user agency, privacy, accessibility, and honesty about simulated calls central to the experience.
 
-## Out of scope
+## Requirements
 
-- Placing real phone calls, sending SMS, push notifications, contacting a named person, or providing emergency response.
-- Diagnosing, treating, or replacing medical or mental-health care.
-- Silently impersonating a real person or sending messages on the user's behalf. Persona names are a personal presentation choice for local, simulated check-ins only.
-- Cloud accounts, analytics, or syncing data across devices.
+### Persona and contact settings
 
-## Core experience and requirements
+- Offer `Future You (2036)`, `Mom`, `Best Friend`, and `Guardian Spirit`, each with a distinct icon, written tone, and best-effort spoken voice style (rate, pitch, and available browser voice preference).
+- Allow editing of displayed contact name, phone label, daily goal category (`medication`, `hydration`, `rest`, or `emotional grounding`), and reminder text.
+- Selecting a new persona updates the displayed name only when it has not been independently customized.
 
-### Personalization
+### Calls and reminders
 
-- Provide a persona selector with `Future You (2036)`, `Mom`, and `Guardian Spirit`.
-- Provide editable `Contact Name` and `Care Reminder / Medication Goal` fields.
-- Persist selected persona, contact name, reminder, and message history to localStorage.
-- Provide a Reset action that asks for confirmation, cancels pending calls, and clears stored and in-memory data.
+- `Trigger Call Now` opens a full-screen incoming-call overlay; `Call in 10s` schedules that same experience.
+- Provide a one-time timer with a user-selected duration in seconds or minutes and an outcome of simulated call or chat message.
+- Persist timer deadline and outcome. Check remaining time while the page is running, execute overdue reminders when the page becomes active, and clear the timer once it fires.
+- Be explicit that browser scheduling is best effort and may pause when the page/browser/device is suspended; no promise of background delivery or actual calls.
+- Attempt a two-tone Web Audio ringtone and `navigator.vibrate` pattern. Gracefully operate when audio, vibration, permissions, or APIs are unavailable.
+- Accepting stops ringing, starts a visible call timer, displays and speaks the personalized reminder using `window.speechSynthesis`, updates a live transcript where boundary events are available, and logs the call to chat.
+- Declining stops ringing, closes the overlay, and posts a gentle follow-up encouraging the user not to skip medication or self-care, without blame or medical direction.
+- Ending a call stops timer and speech activity and logs a supportive closeout. Escape declines an incoming call or ends an active one.
 
-### Incoming check-in call
+### Chat and persistence
 
-- `Trigger Incoming Call` opens a full-screen, accessible incoming-call overlay immediately.
-- `Schedule Call in 10s` opens that same overlay after ten seconds and communicates that it is scheduled.
-- On incoming calls, attempt a synthesized ringtone with Web Audio and vibration with `navigator.vibrate`; either capability may be unavailable or denied without blocking the experience.
-- Accepting stops ringing, displays the configured reminder and call timer, speaks it with `window.speechSynthesis` when available, records the check-in in the message feed, and offers `End Call`.
-- Declining stops ringing, closes the overlay, and records a caring message encouraging the user not to skip medication or care, without blame or threats.
-- Ending a connected call stops speech and timer activity, closes the overlay, and records a brief supportive closeout.
-- Escape closes an incoming call as a decline or ends an active call. Call controls remain usable without audio, speech, or vibration support.
-
-### Message check-ins
-
-- Render persisted messages with sender and local time; safely render all user-controlled text as text, never executable HTML.
-- Allow free-form `Send Message` and the quick replies `Taken`, `Need 5 mins`, and `Rough day`.
-- Each quick reply receives a context-appropriate supportive response. `Rough day` must affirm that the user's life matters, avoid minimizing distress, and invite reaching out to someone trusted.
-- Keep messaging in this prototype local: there is no remote recipient.
+- Show scrollable message history with timestamps, sender labels, free-form `Send Message`, and quick replies `Taken`, `Need 5 mins`, and `Rough day`.
+- Reply to each quick action warmly. The rough-day response validates the moment, grounds the user, says rough days pass and their life matters, and suggests contacting someone trusted without claiming to replace human or professional support.
+- Persist persona, editable contact/goal settings, pending timer, and at most 150 local messages in localStorage. Use text rendering for user-provided content.
+- `Reset` confirms before clearing all app-owned stored settings, timer, and messages.
 
 ## Safety, privacy, and trust
 
-- Clearly indicate that calls are simulated in the browser and do not contact another person or substitute for professional care.
-- Do not use guilt, shame, coercion, or claims that the app can keep someone safe by itself.
-- Store only the editable settings and locally displayed message history. Do not send them over the network.
-- Treat medication text as a user-authored reminder, not clinical advice. Do not invent dosing, timing, or medical instructions.
-- Browser storage is device-local and can be cleared by the user; make Reset available.
-- If a future version introduces crisis resources or real notifications, review safety, consent, privacy, and jurisdiction-specific requirements before release.
+- Calls and messages are simulations local to this browser. Do not send SMS, call a real person, create deceptive outbound impersonation, or transmit app data.
+- A persona is a user-selected presentation style for the user's own check-ins; phone label is display text only.
+- Medication reminders repeat user-authored goals only; never invent dosage, treatment, or instructions to alter a care plan.
+- Do not use guilt, shame, threats, coercive urgency, or promises of safety. GhostLine is not an emergency service or a substitute for clinical or trusted-person support.
+- Store only app settings, timer metadata, and displayed messages locally. Handle unavailable storage gracefully and explain reset behavior.
 
 ## Design and accessibility
 
-- Mobile-first dark interface with high-contrast text, comfortable touch targets, responsive layout, visible keyboard focus, semantic labels, and accessible status announcements.
-- Respect `prefers-reduced-motion` and provide graceful fallbacks for unavailable browser APIs.
-- Avoid external images, audio files, fonts, CDNs, and other dependencies in the initial deliverable.
+- Mobile-first, responsive dark interface; semantic labels; keyboard-visible focus; accessible call dialog and status regions; sufficiently sized controls; reduced-motion support.
+- All essential actions remain available without speech, audio, vibration, animation, or network access.
+- No external image, audio, font, CDN, or other asset dependencies.
 
-## Acceptance criteria
+## Acceptance checks
 
-1. `index.html` opens directly in a modern browser and works without network access.
-2. All required settings, actions, quick replies, simulated call controls, persistence, and reset behavior work.
-3. Accept and decline each stop ringtone/vibration; accepting also starts the visible timer and attempts spoken reminder playback.
-4. A rough-day reply explicitly affirms the user's life matters in warm, non-coercive language.
-5. User-entered content is rendered safely, and no message is transmitted outside the browser.
-6. `LICENSE` contains the MIT License and this spec remains the source of product intent for future changes.
+1. Open `index.html` directly in a modern browser without network requests or external dependencies.
+2. Verify all four personas, their unique icons and tone/voice parameters, editable display fields, all four care goal categories, and local persistence.
+3. Test call now, ten-second call, seconds/minutes timer, call/message timer outcome, persisted timer restoration, and reset cancellation.
+4. Accept/decline/end call and verify ringtone/vibration cleanup, accessible visible timer/transcript, spoken reminder attempt, feed entries, and fallback operation.
+5. Verify the three quick replies, life-affirming rough-day response, message timestamping, safe text rendering, and local-only behavior.

@@ -2,38 +2,43 @@
 
 ## Product identity
 
-GhostLine is a quiet, mobile-first self-care companion. It uses familiar, user-configured personas for local simulated check-ins that make everyday care feel approachable. Its tone is warm, grounded, and respectful—not spooky in a frightening way, and never manipulative.
-
-## Who it serves
-
-People who appreciate a gentle nudge to follow through on self-chosen care goals, such as taking their prescribed medication as directed, drinking water, resting, or pausing to check in with themselves.
+GhostLine is a private, mobile-first companion for gentle reminders about care the user has chosen for themselves. Familiar personas make local simulated check-ins feel approachable. The atmosphere can be quietly magical; the language must remain clear, grounded, honest, and kind.
 
 ## Product principles
 
-1. **Care without coercion.** Encourage rather than scold. Never use shame, threats, guilt, false urgency, or emotional dependency to drive engagement.
-2. **User agency first.** The user chooses the persona, contact name, reminder, and whether to accept a check-in. They can decline, end, edit, or reset at any time.
-3. **Be honest about what the product is.** A browser-based incoming call is simulated. GhostLine does not actually call or message the user, a family member, or another contact, and must not imply that it does.
-4. **Support, don't substitute.** Do not diagnose or provide treatment guidance. Reminders should reflect user-authored goals and avoid invented medication instructions. The product is not an emergency service or a replacement for trusted people or professional care.
-5. **Protect privacy by default.** Keep the initial experience offline-capable and local-only. Avoid analytics, external assets, third-party scripts, and transmitting personal settings or messages.
-6. **Make access inclusive.** Design for small screens and keyboard use; label controls; announce important updates; offer non-audio fallbacks; respect reduced-motion preferences.
+1. **User agency always.** Users choose and edit the persona, contact display, goal, and timer; they can decline, end, or reset without penalty.
+2. **Care without coercion.** Encourage rather than scold. Never use shame, threats, guilt, dependency, or fabricated urgency.
+3. **Honest simulation.** A browser call is not a real call. The phone label is display-only. GhostLine never contacts a person or impersonates someone in outbound communication.
+4. **Support, don't substitute.** Do not diagnose or provide treatment advice. Medication reminders repeat the user's own care goal. Do not claim to keep someone safe or replace trusted people, clinicians, or emergency services.
+5. **Private by default.** Keep app data local to the browser. Do not add analytics, external assets, third-party scripts, network messaging, or cloud sync without a separate privacy review and explicit product decision.
+6. **Access for different needs.** Essential functions must work without sound, speech, vibration, motion, or a network. Preserve keyboard access, semantic names, visible focus, live status updates, and reduced-motion behavior.
 
-## Voice and language
+## Persona voice direction
 
-- Sound like a steady, kind presence: brief, plainspoken, specific, and nonjudgmental.
-- Validate difficult feelings without minimizing them or promising outcomes.
-- When someone says they are having a rough day, affirm that their life matters and gently suggest contacting someone they trust. Do not presume a diagnosis or make the app the user's only source of support.
-- Use medication language as a reminder to follow the user's own care plan; do not suggest changing doses or skipping clinician instructions.
-- Avoid claims that GhostLine can keep someone alive or guarantee health or safety.
+- **Future You (2036):** reflective and hopeful; measured pace, gently confident delivery.
+- **Mom:** warm and reassuring; unhurried, affectionate delivery without assuming every user's relationship history.
+- **Best Friend:** bright and easygoing; conversational pace, supportive rather than flippant.
+- **Guardian Spirit:** calm, gentle, and grounded; soft pace and low-key delivery, never ominous or supernatural in a frightening way.
+- Icons and speech parameters should be distinct but are presentation cues, not identity verification. Browser voice selection is best effort; never promise a particular voice or accent.
+- A user-customized displayed name must not be overwritten when changing the persona.
 
-## Experience boundaries
+## Tone rules
 
-- Personas (`Future You (2036)`, `Mom`, `Guardian Spirit`) are presentation labels selected by the user for their own check-ins. Do not build deceptive outbound impersonation or unauthorized contact features.
-- Local simulated call sounds, speech synthesis, and vibration are optional enhancements; failure or browser permission restrictions must not prevent use.
-- Store user settings and feed entries in local browser storage only. Explain reset/data behavior and handle storage unavailability gracefully.
+- Use plain language, short supportive messages, and no judgment about delays or missed goals.
+- For medication, say to follow the user's own care plan; never invent dose or timing instructions or recommend changing treatment.
+- For a rough day, validate without minimizing, offer a simple grounding invitation, affirm that rough days pass and the user's life matters, and gently suggest a trusted human connection. Avoid guarantees, diagnosis, or making the app the only source of support.
+- Declined-call messages may encourage not skipping self-care, but must be compassionate, non-coercive, and free of medical direction.
 
-## Success indicators for the prototype
+## Timers and privacy boundaries
 
-- A person can configure a self-chosen reminder and understand how a check-in works without setup friction.
-- Every call can be answered or dismissed, and messaging actions provide useful, kind feedback.
-- The user retains control and can remove their local data easily.
-- The experience remains usable without sound, vibration, animation, or network access.
+- Timers are one-time, user-started, local reminders that can trigger the call UI or add a local message. Persist deadlines and resume/check when the page is running or becomes visible.
+- Browser suspension may delay timers. Explain that background delivery is best effort; do not imply push notifications or guaranteed scheduling.
+- Clear timer, persona settings, goal text, and messages through Reset. Avoid storing unnecessary personal data.
+- Web Audio, vibration, and speech synthesis are optional browser features; errors or unavailable APIs must not block other controls.
+
+## Success indicators
+
+- People can personalize a reminder and understand that every call is simulated.
+- Timer/call outcomes are predictable, dismissible, and recover gracefully from browser limitations.
+- Messages are warm, life-affirming, and free of coercion; data is easy to clear.
+- The complete experience works on a small screen and without external network dependencies.

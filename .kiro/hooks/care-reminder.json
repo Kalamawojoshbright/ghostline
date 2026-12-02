@@ -1,0 +1,18 @@
+{
+  "name": "GhostLine Care Reminder Validation",
+  "description": "Validate GhostLine's local check-in, safety, privacy, and accessibility requirements when product files change.",
+  "version": "1.0.0",
+  "enabled": true,
+  "trigger": {
+    "type": "fileEdited",
+    "patterns": [
+      "index.html",
+      ".kiro/specs/ghostline.md",
+      ".kiro/steering/product.md"
+    ]
+  },
+  "action": {
+    "type": "askAgent",
+    "prompt": "Run the GhostLine care-reminder validation checklist for the changed product files. Confirm: (1) there are no external scripts, fonts, image/audio/CDN dependencies or network transmission; (2) persona options remain Future You (2036), Mom, Best Friend, Guardian Spirit with distinct icon/tone and best-effort voice styling; (3) user can edit contact display, phone label, care goal and reminder; (4) call now, 10-second call, seconds/minutes call-or-message timer, local persistence, due-time restoration, and reset behave consistently, with background scheduling limitations explained; (5) accept, decline, end, ringtone/vibration cleanup, timer, transcript, speech fallback, and feed logging work; (6) quick replies include warm, non-coercive support, and Rough day affirms life matters and suggests trusted support; (7) user text is safely rendered and all controls remain keyboard/mobile accessible with reduced-motion support. Report any unmet item and suggest a focused fix. Do not add medical advice, real calling/messaging, deceptive impersonation, or coercive language."
+  }
+}
