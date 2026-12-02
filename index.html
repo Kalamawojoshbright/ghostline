@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10131e">
+  <meta name="description" content="A quiet, caring check-in companion for the little things that help you feel more like yourself.">
+  <title>GhostLine — a little care, right on time</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #10131e;
+      --panel: #191d2b;
+      --panel-2: #202537;
+      --line: #30374b;
+      --text: #f4f2fb;
+      --muted: #a9aec2;
+      --lavender: #c5b7ff;
+      --lavender-dark: #9781ed;
+      --mint: #a6e3cb;
+      --rose: #ff9aab;
+      --radius: 22px;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 50% -20%, #282440 0, var(--bg) 60%);
+      color: var(--text);
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--mint); outline-offset: 3px; }
+    .shell { width: min(100% - 28px, 740px); margin: 0 auto; padding: 28px 0 52px; }
+    header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+    .brand { display: flex; gap: 13px; align-items: center; }
+    .sigil { width: 45px; height: 45px; flex: 0 0 auto; display: grid; place-items: center; border: 1px solid #625b80; border-radius: 16px; color: var(--lavender); background: #28243b; font-size: 23px; }
+    h1 { font-size: clamp(1.45rem, 5vw, 1.9rem); letter-spacing: -.04em; margin: 0; }
+    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: .9rem; }
+    .button { border: 1px solid var(--line); border-radius: 13px; padding: 10px 14px; color: var(--text); background: var(--panel-2); transition: transform .15s, background .15s; }
+    .button:hover { background: #2b3146; transform: translateY(-1px); }
+    .button.primary { color: #171326; border-color: transparent; background: var(--lavender); font-weight: 750; }
+    .button.primary:hover { background: #d3c9ff; }
+    .button.soft { background: transparent; }
+    .button.danger { color: #ffc0ca; border-color: #70404b; background: #321f2a; }
+    .button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+    .card { border: 1px solid var(--line); border-radius: var(--radius); background: color-mix(in srgb, var(--panel) 94%, transparent); box-shadow: 0 16px 44px #05060b30; }
+    .settings { padding: 20px; margin-bottom: 18px; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 17px; }
+    h2 { margin: 0; font-size: 1.05rem; letter-spacing: -.015em; }
+    .eyebrow { color: var(--lavender); font-size: .75rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    label { display: grid; gap: 7px; color: var(--muted); font-size: .83rem; font-weight: 650; }
+    input, select { width: 100%; min-width: 0; color: var(--text); background: #111521; border: 1px solid var(--line); border-radius: 12px; padding: 12px 13px; }
+    input::placeholder { color: #747b91; }
+    select { appearance: auto; }
+    .goal-field { margin-top: 14px; }
+    .hint { margin: 12px 0 0; color: var(--muted); font-size: .78rem; line-height: 1.5; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 17px; }
+    .schedule-status { min-height: 1.25em; margin: 12px 0 0; color: var(--mint); font-size: .82rem; }
+    .feed { padding: 20px; }
+    .feed-title { align-items: flex-start; }
+    .online { color: var(--mint); font-size: .78rem; white-space: nowrap; }
+    .online::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; margin: 0 7px 1px 0; }
+    .messages { display: flex; flex-direction: column; gap: 12px; min-height: 220px; max-height: 440px; overflow-y: auto; padding: 4px 2px 15px; scroll-behavior: smooth; }
+    .empty { color: var(--muted); margin: auto; text-align: center; line-height: 1.55; padding: 30px 12px; }
+    .message { width: fit-content; max-width: 88%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px 16px 16px 5px; background: var(--panel-2); line-height: 1.5; overflow-wrap: anywhere; }
+    .message.mine { align-self: flex-end; color: #171326; border-color: transparent; border-radius: 16px 16px 5px 16px; background: var(--lavender); }
+    .message .meta { display: block; margin-top: 6px; color: var(--muted); font-size: .7rem; }
+    .message.mine .meta { color: #51486b; }
+    .quick-replies { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
+    .quick-reply { padding: 8px 12px; border: 1px solid #625b80; border-radius: 999px; background: #28243b; color: var(--lavender); font-size: .84rem; }
+    .quick-reply:hover { background: #393250; }
+    .composer { display: flex; gap: 9px; }
+    .composer input { flex: 1; }
+    .note { margin: 16px 2px 0; color: #8d93a9; font-size: .76rem; line-height: 1.5; }
+    .toast { position: fixed; z-index: 20; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; padding: 11px 16px; border: 1px solid var(--line); border-radius: 999px; background: #252a3b; box-shadow: 0 8px 30px #0007; font-size: .86rem; transition: .2s ease; }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+    .call-overlay { position: fixed; z-index: 10; inset: 0; display: grid; place-items: center; overflow-y: auto; padding: 22px; background: radial-gradient(ellipse at 50% 30%, #30294b, #10131e 70%); }
+    .call-overlay[hidden] { display: none; }
+    .call-content { width: min(100%, 430px); text-align: center; padding: 28px 16px; }
+    .call-status { color: var(--lavender); font-size: .83rem; letter-spacing: .13em; text-transform: uppercase; }
+    .caller-avatar { width: 108px; height: 108px; display: grid; place-items: center; margin: 34px auto 20px; border: 1px solid #7d71a4; border-radius: 50%; color: var(--lavender); background: #302a47; font-size: 45px; box-shadow: 0 0 0 12px #c5b7ff0d, 0 0 50px #c5b7ff26; animation: breathe 2s ease-in-out infinite; }
+    @keyframes breathe { 50% { box-shadow: 0 0 0 20px #c5b7ff08, 0 0 64px #c5b7ff36; transform: scale(1.035); } }
+    .caller-name { margin: 0; font-size: clamp(1.8rem, 8vw, 2.4rem); letter-spacing: -.04em; }
+    .call-subtitle { margin: 8px 0 0; color: var(--muted); }
+    .call-transcript { min-height: 68px; margin: 26px auto 10px; max-width: 360px; color: #e7e2fa; line-height: 1.6; }
+    .call-timer { min-height: 1.4em; color: var(--mint); font-variant-numeric: tabular-nums; }
+    .call-controls { display: flex; justify-content: center; gap: 38px; margin-top: 30px; }
+    .call-control { display: grid; justify-items: center; gap: 9px; border: 0; color: var(--text); background: transparent; font-size: .84rem; }
+    .control-icon { width: 68px; height: 68px; display: grid; place-items: center; border-radius: 50%; font-size: 25px; box-shadow: 0 8px 26px #0004; }
+    .accept .control-icon { color: #10251c; background: #7bd5a9; }
+    .decline .control-icon, .end .control-icon { color: #fff; background: #e8586e; }
+    .end .control-icon { width: 58px; height: 58px; transform: rotate(135deg); }
+    .call-disclaimer { margin: 32px auto 0; max-width: 350px; color: #8d93a9; font-size: .75rem; line-height: 1.5; }
+    @media (max-width: 560px) {
+      .shell { width: min(100% - 22px, 740px); padding-top: 21px; }
+      .settings, .feed { padding: 16px; }
+      .fields { grid-template-columns: 1fr; }
+      header { align-items: center; }
+      header > .button { padding: 9px 11px; }
+      .actions .button { flex: 1 1 100%; }
+      .composer .button { padding-inline: 12px; }
+      .messages { min-height: 200px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand">
+        <div class="sigil" aria-hidden="true">✦</div>
+        <div><h1>GhostLine</h1><p class="subtitle">A little care, right on time.</p></div>
+      </div>
+      <button class="button soft" id="resetButton" type="button" title="Clear saved settings and messages">Reset</button>
+    </header>
+
+    <section class="card settings" aria-labelledby="setupHeading">
+      <div class="section-heading">
+        <div><div class="eyebrow">Your check-in</div><h2 id="setupHeading">Make it feel familiar</h2></div>
+      </div>
+      <div class="fields">
+        <label for="persona">Persona
+          <select id="persona">
+            <option>Future You (2036)</option>
+            <option>Mom</option>
+            <option>Guardian Spirit</option>
+          </select>
+        </label>
+        <label for="contactName">Contact Name
+          <input id="contactName" type="text" maxlength="48" autocomplete="off" placeholder="Future You (2036)">
+        </label>
+      </div>
+      <label class="goal-field" for="reminder">Care Reminder / Medication Goal
+        <input id="reminder" type="text" maxlength="180" autocomplete="off" placeholder="Take your medication with a glass of water">
+      </label>
+      <p class="hint">Choose a voice for your own check-ins. Calls are simulated in this browser; nothing is sent to or impersonates another person.</p>
+      <div class="actions">
+        <button class="button primary" id="triggerCall" type="button">☎ &nbsp;Trigger Incoming Call</button>
+        <button class="button" id="scheduleCall" type="button">◷ &nbsp;Schedule Call in 10s</button>
+      </div>
+      <p class="schedule-status" id="scheduleStatus" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card feed" aria-labelledby="feedHeading">
+      <div class="section-heading feed-title">
+        <div><div class="eyebrow">Your quiet corner</div><h2 id="feedHeading">Check-in messages</h2></div>
+        <span class="online">Here with you</span>
+      </div>
+      <div class="messages" id="messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
+      <div class="quick-replies" aria-label="Quick replies">
+        <button class="quick-reply" type="button" data-reply="Taken">Taken</button>
+        <button class="quick-reply" type="button" data-reply="Need 5 mins">Need 5 mins</button>
+        <button class="quick-reply" type="button" data-reply="Rough day">Rough day</button>
+      </div>
+      <form class="composer" id="messageForm">
+        <label for="messageInput" class="visually-hidden" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Write a message</label>
+        <input id="messageInput" type="text" maxlength="240" placeholder="Write a message…" autocomplete="off">
+        <button class="button primary" type="submit">Send Message</button>
+      </form>
+      <p class="note">A gentle nudge, never a judgment. Adjust or clear your saved details whenever you like.</p>
+    </section>
+  </main>
+
+  <div class="call-overlay" id="callOverlay" role="dialog" aria-modal="true" aria-labelledby="callerName" aria-describedby="callSubtitle" hidden>
+    <div class="call-content">
+      <div class="call-status" id="callStatus">Incoming check-in</div>
+      <div class="caller-avatar" aria-hidden="true">✦</div>
+      <h2 class="caller-name" id="callerName">Future You (2036)</h2>
+      <p class="call-subtitle" id="callSubtitle">A little reminder, just for you</p>
+      <p class="call-transcript" id="callTranscript" aria-live="polite"></p>
+      <div class="call-timer" id="callTimer" aria-live="off"></div>
+      <div class="call-controls" id="incomingControls">
+        <button class="call-control accept" id="acceptCall" type="button"><span class="control-icon" aria-hidden="true">☎</span><span>Accept</span></button>
+        <button class="call-control decline" id="declineCall" type="button"><span class="control-icon" aria-hidden="true">☎</span><span>Decline</span></button>
+      </div>
+      <div class="call-controls" id="activeControls" hidden>
+        <button class="call-control end" id="endCall" type="button"><span class="control-icon" aria-hidden="true">☎</span><span>End Call</span></button>
+      </div>
+      <p class="call-disclaimer">This is a local, simulated check-in—not an actual phone call or a substitute for care from someone you trust.</p>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+      const STORAGE_KEY = 'ghostline.v1';
+      const DEFAULTS = {
+        persona: 'Future You (2036)',
+        contactName: 'Future You (2036)',
+        reminder: 'Take your medication with a glass of water',
+        messages: []
+      };
+      const $ = (id) => document.getElementById(id);
+      const persona = $('persona');
+      const contactName = $('contactName');
+      const reminder = $('reminder');
+      const messages = $('messages');
+      const overlay = $('callOverlay');
+      const scheduleStatus = $('scheduleStatus');
+      let state = loadState();
+      let ringInterval = null;
+      let callInterval = null;
+      let scheduledTimeout = null;
+      let callStartedAt = 0;
+      let audioContext = null;
+      let toastTimeout = null;
+      let callActive = false;
+
+      function loadState() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+          if (!saved || typeof saved !== 'object') return { ...DEFAULTS };
+          return {
+            persona: typeof saved.persona === 'string' ? saved.persona : DEFAULTS.persona,
+            contactName: typeof saved.contactName === 'string' ? saved.contactName : DEFAULTS.contactName,
+            reminder: typeof saved.reminder === 'string' ? saved.reminder : DEFAULTS.reminder,
+            messages: Array.isArray(saved.messages) ? saved.messages.filter((m) => m && typeof m.text === 'string' && typeof m.from === 'string' && typeof m.time === 'string').slice(-100) : []
+          };
+        } catch { return { ...DEFAULTS }; }
+      }
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+        catch { showToast('Could not save in this browser.'); }
+      }
+      function showToast(text) {
+        const toast = $('toast'); toast.textContent = text; toast.classList.add('show');
+        clearTimeout(toastTimeout); toastTimeout = setTimeout(() => toast.classList.remove('show'), 2600);
+      }
+      function currentName() { return contactName.value.trim() || persona.value; }
+      function currentReminder() { return reminder.value.trim() || 'Take a moment to check in with yourself and do one caring thing.'; }
+      function syncSettings() {
+        state.persona = persona.value;
+        state.contactName = contactName.value;
+        state.reminder = reminder.value;
+        saveState();
+      }
+      function renderMessages() {
+        messages.replaceChildren();
+        if (!state.messages.length) {
+          const empty = document.createElement('p'); empty.className = 'empty';
+          empty.textContent = 'Your check-ins will appear here. No rush—start wherever you are.';
+          messages.append(empty); return;
+        }
+        for (const item of state.messages) {
+          const bubble = document.createElement('div');
+          bubble.className = `message${item.from === 'you' ? ' mine' : ''}`;
+          const text = document.createElement('span'); text.textContent = item.text;
+          const meta = document.createElement('span'); meta.className = 'meta';
+          meta.textContent = `${item.from === 'you' ? 'You' : item.from === 'call' ? currentName() : currentName()} · ${item.time}`;
+          bubble.append(text, meta); messages.append(bubble);
+        }
+        messages.scrollTop = messages.scrollHeight;
+      }
+      function addMessage(text, from = 'care') {
+        state.messages.push({ text, from, time: new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) });
+        state.messages = state.messages.slice(-100); saveState(); renderMessages();
+      }
+      function setInputs() {
+        persona.value = [...persona.options].some((option) => option.value === state.persona) ? state.persona : DEFAULTS.persona;
+        contactName.value = state.contactName; reminder.value = state.reminder;
+        renderMessages();
+      }
+      function stopRingtone() {
+        clearInterval(ringInterval); ringInterval = null;
+        if (navigator.vibrate) navigator.vibrate(0);
+      }
+      function tone() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          audioContext = audioContext || new AudioCtx();
+          if (audioContext.state === 'suspended') audioContext.resume();
+          const start = audioContext.currentTime;
+          [0, 0.24].forEach((offset) => {
+            const osc = audioContext.createOscillator(); const gain = audioContext.createGain();
+            osc.type = 'sine'; osc.frequency.value = 660;
+            gain.gain.setValueAtTime(0.0001, start + offset);
+            gain.gain.exponentialRampToValueAtTime(0.12, start + offset + 0.025);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + offset + 0.16);
+            osc.connect(gain); gain.connect(audioContext.destination);
+            osc.start(start + offset); osc.stop(start + offset + 0.18);
+          });
+        } catch { /* Audio may be unavailable or blocked; visual call UI remains usable. */ }
+      }
+      function startRingtone() {
+        stopRingtone(); tone(); ringInterval = setInterval(tone, 1500);
+        if (navigator.vibrate) navigator.vibrate([250, 150, 250, 550]);
+      }
+      function openCall() {
+        clearTimeout(scheduledTimeout); scheduledTimeout = null; scheduleStatus.textContent = '';
+        if (callActive) finishCall(false);
+        $('callerName').textContent = currentName();
+        $('callSubtitle').textContent = 'A little reminder, just for you';
+        $('callStatus').textContent = 'Incoming check-in';
+        $('callTranscript').textContent = '';
+        $('callTimer').textContent = '';
+        $('incomingControls').hidden = false; $('activeControls').hidden = true;
+        overlay.hidden = false; document.body.style.overflow = 'hidden';
+        startRingtone(); $('acceptCall').focus();
+      }
+      function acceptCall() {
+        stopRingtone(); callActive = true; callStartedAt = Date.now();
+        $('callStatus').textContent = 'Connected';
+        $('callSubtitle').textContent = 'Take this at your own pace';
+        $('incomingControls').hidden = true; $('activeControls').hidden = false;
+        const text = currentReminder(); $('callTranscript').textContent = text;
+        addMessage(`Check-in call: ${text}`, 'call');
+        callInterval = setInterval(updateCallTimer, 1000); updateCallTimer(); $('endCall').focus();
+        if ('speechSynthesis' in window && window.SpeechSynthesisUtterance) {
+          try { window.speechSynthesis.cancel(); const speech = new SpeechSynthesisUtterance(text); speech.rate = 0.92; window.speechSynthesis.speak(speech); }
+          catch { showToast('Voice playback is unavailable; your reminder is shown on screen.'); }
+        }
+      }
+      function updateCallTimer() {
+        const seconds = Math.floor((Date.now() - callStartedAt) / 1000);
+        $('callTimer').textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+      }
+      function closeCall() {
+        stopRingtone(); clearInterval(callInterval); callInterval = null;
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        callActive = false; overlay.hidden = true; document.body.style.overflow = '';
+        $('triggerCall').focus();
+      }
+      function finishCall(logMessage = true) {
+        if (logMessage && callActive) addMessage('Call ended. Thanks for taking a moment for yourself.', 'care');
+        closeCall();
+      }
+      function declineCall() {
+        closeCall();
+        addMessage(`I know answering can be a lot. When you can, please don't skip your medication or the care you need—take the next small step that feels manageable. I'm here whenever you're ready.`, 'care');
+      }
+      function reply(text) {
+        addMessage(text, 'you');
+        if (text === 'Taken') addMessage('I’m glad you checked in with yourself. One small caring choice counts—how are you feeling now?', 'care');
+        else if (text === 'Need 5 mins') addMessage('Of course. Take your five minutes. I’ll be here when you’re ready—no judgment and no rush.', 'care');
+        else if (text === 'Rough day') addMessage('I’m really sorry today feels rough. You don’t have to solve everything right now. Your life matters, exactly as it is, and you deserve care and support. Is there someone you trust you could reach out to?', 'care');
+      }
+
+      setInputs();
+      [persona, contactName, reminder].forEach((field) => field.addEventListener('change', syncSettings));
+      [contactName, reminder].forEach((field) => field.addEventListener('input', syncSettings));
+      persona.addEventListener('change', () => {
+        if (contactName.value.trim() === state.contactName || !contactName.value.trim()) contactName.value = persona.value;
+        syncSettings();
+      });
+      $('triggerCall').addEventListener('click', openCall);
+      $('scheduleCall').addEventListener('click', () => {
+        clearTimeout(scheduledTimeout);
+        scheduleStatus.textContent = 'Your check-in will arrive in 10 seconds.';
+        scheduledTimeout = setTimeout(openCall, 10000);
+      });
+      $('acceptCall').addEventListener('click', acceptCall);
+      $('declineCall').addEventListener('click', declineCall);
+      $('endCall').addEventListener('click', () => finishCall(true));
+      document.querySelectorAll('[data-reply]').forEach((button) => button.addEventListener('click', () => reply(button.dataset.reply)));
+      $('messageForm').addEventListener('submit', (event) => {
+        event.preventDefault(); const input = $('messageInput'); const text = input.value.trim();
+        if (!text) return; addMessage(text, 'you'); input.value = '';
+      });
+      $('resetButton').addEventListener('click', () => {
+        if (!window.confirm('Reset GhostLine? This clears saved settings and all check-in messages.')) return;
+        clearTimeout(scheduledTimeout); scheduleStatus.textContent = '';
+        if (!overlay.hidden) closeCall();
+        try { localStorage.removeItem(STORAGE_KEY); } catch { /* Continue with in-memory reset. */ }
+        state = { ...DEFAULTS, messages: [] }; setInputs(); showToast('Your settings and messages have been reset.');
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !overlay.hidden) {
+          if (callActive) finishCall(true); else declineCall();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
